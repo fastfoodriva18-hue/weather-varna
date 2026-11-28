@@ -1,119 +1,135 @@
 <!doctype html>
 <html lang="bg">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0b1830">
-<title>Weather Varna — Времето в област Варна</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#eef3f6">
+<title>Weather Varna — Интерактивна метеорологична карта</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
-:root{color-scheme:dark;--bg:#081326;--panel:#12233e;--panel2:#172b49;--muted:#9eb0ca;--line:#29415f;--white:#f5f8ff;--cyan:#73d8ed;--yellow:#ffd477}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -10%,#21476b 0,transparent 38%),linear-gradient(180deg,#0b1930,#071222 70%);color:var(--white);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
-.wrap{max-width:1080px;margin:auto;padding:24px 18px 48px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:24px}.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:15px;background:linear-gradient(135deg,#66d7ed,#3984bb);display:grid;place-items:center;font-size:25px;box-shadow:0 8px 25px #0005}.brand h1{font-size:18px;margin:0;letter-spacing:.2px}.brand p{margin:2px 0 0;color:var(--muted);font-size:12px}.updated{font-size:12px;color:var(--muted);text-align:right}
-.searchbar{display:grid;grid-template-columns:1fr auto;gap:10px;margin-bottom:16px}.field{width:100%;border:1px solid var(--line);background:#10213a;color:var(--white);padding:13px 14px;border-radius:13px;font:inherit;outline:none}.field:focus{border-color:var(--cyan)}button{border:0;border-radius:13px;padding:12px 16px;background:#67d1e5;color:#082037;font-weight:750;font:inherit;cursor:pointer}button:disabled{opacity:.5;cursor:wait}.quick{display:flex;gap:8px;overflow:auto;padding:2px 0 14px}.quick button{white-space:nowrap;background:#152945;color:#dbe8f8;border:1px solid var(--line);font-size:13px;padding:8px 12px}.quick button.active{background:#d2f6fb;color:#0b2940;border-color:#d2f6fb}
-.hero{background:linear-gradient(135deg,#1b3d60,#142640 65%,#102039);border:1px solid #34516e;border-radius:24px;padding:25px;display:grid;grid-template-columns:1.2fr .8fr;gap:20px;box-shadow:0 18px 45px #0003}.place{color:#d4e5f7;font-size:14px}.hero h2{font-size:clamp(28px,5vw,43px);margin:5px 0 0}.desc{color:#c1d0e3;margin-top:3px}.temp{font-size:clamp(62px,10vw,90px);font-weight:300;letter-spacing:-5px;line-height:1;margin:17px 0 7px}.temp small{font-size:25px;letter-spacing:0;color:#d2e7f3}.feels{font-size:13px;color:#c0d0e2}.weathericon{font-size:64px;float:right}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:20px}.stat{background:#ffffff0b;border:1px solid #ffffff12;border-radius:14px;padding:12px}.stat span{display:block;color:#b5c7dc;font-size:12px}.stat b{display:block;margin-top:5px;font-size:17px;font-weight:650}
-.section{margin-top:24px}.sectionhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:12px}.section h3{margin:0;font-size:18px}.hint{color:var(--muted);font-size:12px}.hours{display:flex;gap:10px;overflow-x:auto;padding-bottom:8px}.hour{min-width:88px;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:12px 8px}.hour .time{font-size:12px;color:var(--muted)}.hour .ico{font-size:25px;margin:7px 0}.hour b{font-size:17px}.hour small{display:block;color:var(--muted);font-size:11px;margin-top:5px}
-.days{display:grid;gap:8px}.day{display:grid;grid-template-columns:1.2fr .7fr 1fr .8fr;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:12px 14px}.dayname{font-weight:650}.daydesc{font-size:12px;color:var(--muted)}.dayicon{font-size:20px;margin-right:6px}.range{display:flex;align-items:center;gap:8px;color:#d9e7f5;font-size:13px}.bar{height:5px;border-radius:9px;background:linear-gradient(90deg,#7ccfe4,#ffd477);flex:1;max-width:90px}
-.note{margin-top:22px;color:#8195b0;font-size:11px;text-align:center}.error{display:none;margin:10px 0;color:#ffd2c9;background:#4b252a;padding:12px;border-radius:12px}
-@media(max-width:650px){.wrap{padding:17px 13px 35px}.top{align-items:flex-start}.updated{max-width:110px}.hero{grid-template-columns:1fr;padding:20px}.weathericon{font-size:48px}.stats{grid-template-columns:repeat(2,1fr)}.day{grid-template-columns:1.1fr .7fr 1fr}.day .daydesc{display:none}.range{justify-content:flex-end}.searchbar{grid-template-columns:1fr}.searchbar button{width:100%}}
+:root{--ink:#172b3b;--muted:#718392;--line:#dce5ea;--blue:#176b91;--pale:#eef4f7;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:#eef3f6;color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+.shell{max-width:1220px;margin:auto;padding:20px 22px 40px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:12px}.brandmark{width:42px;height:42px;border-radius:13px;background:#d9edf4;color:#176b91;display:grid;place-items:center;font-size:23px}
+.brand strong{display:block;font-size:17px;letter-spacing:1.2px}.brand small{color:var(--muted);font-size:12px}
+.live{font-size:12px;color:#36785e;background:#e4f3eb;padding:7px 11px;border-radius:20px}
+.intro{display:flex;justify-content:space-between;align-items:end;gap:15px;margin:12px 0 15px}
+.intro h1{font-size:clamp(23px,3vw,31px);margin:0;font-weight:650;letter-spacing:-.7px}.intro p{margin:4px 0 0;color:var(--muted);font-size:13px}
+.search{width:min(330px,100%);padding:11px 13px;border:1px solid var(--line);border-radius:9px;background:#fff;font:inherit;outline:none}
+.layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,.8fr);gap:15px;align-items:stretch}
+.mapcard,.weathercard,.forecastcard{background:#fff;border:1px solid var(--line);border-radius:15px;box-shadow:0 5px 18px #233c4d08;overflow:hidden}
+.maphead{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line);gap:10px}
+.maphead strong{font-size:14px}.maphead span{font-size:11px;color:var(--muted)}
+#map{height:510px;width:100%;background:#dce8ed}
+.mapfoot{padding:10px 14px;display:flex;flex-wrap:wrap;gap:13px;color:var(--muted);font-size:11px;border-top:1px solid var(--line)}
+.legenddot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:#2386b5}
+.weathercard{padding:18px 19px;display:flex;flex-direction:column;min-height:100%}
+.place{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.7px}
+#place{font-size:23px;font-weight:650;margin-top:3px}
+#condition{font-size:13px;color:var(--muted);margin-top:4px}
+.current{display:flex;align-items:center;justify-content:space-between;margin:22px 0 18px}
+#temp{font-size:66px;line-height:1;font-weight:300;letter-spacing:-4px}
+#icon{font-size:49px}
+#feels{font-size:12px;color:var(--muted);margin-top:6px}
+.metrics{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
+.metric{padding:13px 4px;border-bottom:1px solid var(--line);font-size:11px;color:var(--muted)}
+.metric:nth-child(odd){border-right:1px solid var(--line)}.metric:nth-child(even){padding-left:14px}
+.metric b{display:block;color:var(--ink);font-size:15px;margin-top:3px}
+.cardhint{margin-top:auto;padding-top:16px;color:#8b9aa5;font-size:11px}
+.forecastcard{margin-top:15px;padding:15px 17px}
+.forecasthead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.forecasthead h2{font-size:16px;margin:0}.forecasthead span{font-size:11px;color:var(--muted)}
+.days{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.day{text-align:center;background:#f6f8f9;border-radius:9px;padding:12px 5px}
+.day .d{font-size:11px;color:var(--muted)}.day .i{font-size:22px;margin:7px 0}.day b{font-size:14px}.day small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+.error{display:none;margin:10px 0;background:#fff0f0;color:#9a3434;border-radius:8px;padding:10px;font-size:12px}
+.pin{background:#fff;border:2px solid #fff;border-radius:22px;box-shadow:0 2px 8px #18394a55;color:#17374a;font-weight:700;font-size:11px;padding:5px 7px;white-space:nowrap;min-width:42px;text-align:center}
+.pin.selected{background:#176b91;color:white;border-color:white;transform:scale(1.13)}
+.leaflet-popup-content-wrapper{border-radius:10px}.leaflet-popup-content{font:13px system-ui}
+@media(max-width:800px){.shell{padding:14px 12px 28px}.layout{grid-template-columns:1fr}.intro{align-items:stretch;flex-direction:column}.search{width:100%}#map{height:390px}.weathercard{min-height:0}.cardhint{margin-top:0}.live{font-size:10px}}
+@media(max-width:430px){#map{height:350px}.days{gap:4px}.day{padding:10px 2px}.day .i{font-size:19px}.day b{font-size:12px}}
 </style>
 </head>
 <body>
-<div class="wrap">
-<header class="top">
-  <div class="brand"><div class="logo">🌦️</div><div><h1>WEATHER VARNA</h1><p>Времето в област Варна</p></div></div>
-  <div class="updated" id="updated">Зареждане на прогнозата…</div>
+<div class="shell">
+<header>
+ <div class="brand"><div class="brandmark">🌦</div><div><strong>WEATHER VARNA</strong><small>Времето в област Варна</small></div></div>
+ <div class="live">● Прогноза на живо</div>
 </header>
-
-<div class="searchbar">
-  <input class="field" id="search" placeholder="Потърси град или село в област Варна…" autocomplete="off">
-  <button id="searchBtn">Търси място</button>
+<div class="intro">
+ <div><h1>Метеорологична карта</h1><p>Избери населено място директно от картата, за да видиш прогнозата.</p></div>
+ <input id="search" class="search" placeholder="⌕  Потърси населено място…">
 </div>
-<div class="quick" id="quick"></div>
 <div class="error" id="error"></div>
-
-<section class="hero">
-  <div>
-    <div class="place" id="place">Провадия, област Варна</div>
-    <h2 id="dateNow">Днес</h2>
-    <div class="desc" id="description">Зареждане…</div>
-    <div class="temp" id="temperature">—<small>°C</small></div>
-    <div class="feels" id="feels">Усеща се като —°</div>
+<div class="layout">
+ <section class="mapcard">
+  <div class="maphead"><strong>Област Варна · интерактивна карта</strong><span>Натисни върху маркер</span></div>
+  <div id="map"></div>
+  <div class="mapfoot"><span><i class="legenddot"></i>Населени места</span><span>＋ / − Приближаване</span><span>Картата се зарежда от OpenStreetMap</span></div>
+ </section>
+ <aside class="weathercard">
+  <div class="place">Избрано населено място</div>
+  <div id="place">Провадия</div>
+  <div id="condition">Зареждане на прогнозата…</div>
+  <div class="current"><div><div id="temp">—°</div><div id="feels">Усеща се като —°C</div></div><div id="icon">🌤️</div></div>
+  <div class="metrics">
+   <div class="metric">💨 Вятър<b id="wind">—</b></div>
+   <div class="metric">🧭 Посока<b id="direction">—</b></div>
+   <div class="metric">💧 Влажност<b id="humidity">—</b></div>
+   <div class="metric">🌧 Валежи<b id="rain">—</b></div>
+   <div class="metric">🌬 Пориви<b id="gust">—</b></div>
+   <div class="metric">☁ Облачност<b id="cloud">—</b></div>
   </div>
-  <div>
-    <div class="weathericon" id="bigIcon">🌤️</div>
-    <div class="stats">
-      <div class="stat"><span>💨 Вятър</span><b id="wind">—</b></div>
-      <div class="stat"><span>🧭 Посока</span><b id="direction">—</b></div>
-      <div class="stat"><span>💧 Влажност</span><b id="humidity">—</b></div>
-      <div class="stat"><span>🌧️ Валежи</span><b id="rain">—</b></div>
-      <div class="stat"><span>🌬️ Пориви</span><b id="gust">—</b></div>
-      <div class="stat"><span>☁️ Облачност</span><b id="cloud">—</b></div>
-      <div class="stat"><span>🌅 Изгрев</span><b id="sunrise">—</b></div>
-      <div class="stat"><span>🌇 Залез</span><b id="sunset">—</b></div>
-    </div>
-  </div>
-</section>
-
-<section class="section">
-  <div class="sectionhead"><h3>Почасова прогноза</h3><span class="hint">Следващите 24 часа</span></div>
-  <div class="hours" id="hours"></div>
-</section>
-<section class="section">
-  <div class="sectionhead"><h3>Прогноза за 10 дни</h3><span class="hint">Минимална / максимална температура</span></div>
-  <div class="days" id="days"></div>
-</section>
-<div class="note">Метеорологични данни: Open-Meteo · Прогнозата е моделна и може да се променя.</div>
+  <div class="cardhint">Избери друга точка от картата, за да смениш прогнозата.</div>
+ </aside>
 </div>
+<section class="forecastcard">
+ <div class="forecasthead"><h2>Прогноза за 5 дни</h2><span>Минимална / максимална температура</span></div>
+ <div class="days" id="days"></div>
+</section>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 const places=[
- {name:"Провадия",lat:43.178,lon:27.433},{name:"Варна",lat:43.214,lon:27.914},{name:"Девня",lat:43.222,lon:27.569},
- {name:"Белослав",lat:43.190,lon:27.704},{name:"Аксаково",lat:43.257,lon:27.821},{name:"Суворово",lat:43.143,lon:27.600},
- {name:"Ветрино",lat:43.315,lon:27.432},{name:"Вълчи дол",lat:43.394,lon:27.550},{name:"Дългопол",lat:43.047,lon:27.344},
- {name:"Долни чифлик",lat:42.991,lon:27.716},{name:"Бяла",lat:42.875,lon:27.889},{name:"Аврен",lat:43.112,lon:27.667}
+{name:"Провадия",lat:43.178,lon:27.433},{name:"Варна",lat:43.214,lon:27.914},{name:"Девня",lat:43.222,lon:27.569},
+{name:"Белослав",lat:43.190,lon:27.704},{name:"Аксаково",lat:43.257,lon:27.821},{name:"Суворово",lat:43.143,lon:27.600},
+{name:"Ветрино",lat:43.315,lon:27.432},{name:"Вълчи дол",lat:43.394,lon:27.550},{name:"Дългопол",lat:43.047,lon:27.344},
+{name:"Долни чифлик",lat:42.991,lon:27.716},{name:"Бяла",lat:42.875,lon:27.889},{name:"Аврен",lat:43.112,lon:27.667},
+{name:"Тополи",lat:43.230,lon:27.840},{name:"Кичево",lat:43.290,lon:27.960},{name:"Звездица",lat:43.170,lon:27.830},
+{name:"Приселци",lat:43.100,lon:27.830},{name:"Константиново",lat:43.160,lon:27.750},{name:"Градинарово",lat:43.095,lon:27.500},
+{name:"Петров дол",lat:43.120,lon:27.570},{name:"Неофит Рилски",lat:43.270,lon:27.510},{name:"Доброплодно",lat:43.350,lon:27.490},
+{name:"Комарево",lat:43.135,lon:27.480},{name:"Блъсково",lat:43.150,lon:27.380},{name:"Равна",lat:43.205,lon:27.360}
 ];
-// Corrected coordinate for Suvorovo; entries are intentionally editable.
-places[5].lon=27.600;
-let selected=places[0];
-const $=id=>document.getElementById(id);
-const weather={
- 0:["Ясно","☀️"],1:["Предимно ясно","🌤️"],2:["Променлива облачност","⛅"],3:["Облачно","☁️"],
- 45:["Мъгла","🌫️"],48:["Скрежова мъгла","🌫️"],51:["Слаб ръмеж","🌦️"],53:["Ръмеж","🌦️"],55:["Силен ръмеж","🌧️"],
- 61:["Слаб дъжд","🌦️"],63:["Дъжд","🌧️"],65:["Силен дъжд","🌧️"],71:["Слаб сняг","🌨️"],73:["Сняг","🌨️"],75:["Силен снеговалеж","❄️"],
- 80:["Краткотрайни превалявания","🌦️"],81:["Превалявания","🌧️"],82:["Силни превалявания","⛈️"],95:["Гръмотевична буря","⛈️"],96:["Буря с градушка","⛈️"],99:["Силна буря с градушка","⛈️"]
-};
-function w(code){return weather[code]||["Променливо време","🌤️"]}
-function dir(deg){const a=["С","СИ","И","ЮИ","Ю","ЮЗ","З","СЗ"];return a[Math.round(deg/45)%8]}
-function dateLabel(s){return new Date(s+"T12:00:00").toLocaleDateString("bg-BG",{weekday:"long",day:"numeric",month:"short"})}
-function timeLabel(s){return s.slice(11,16)}
-function renderQuick(){ $("quick").innerHTML="";places.forEach(p=>{const b=document.createElement("button");b.textContent=p.name;b.className=p.name===selected.name?"active":"";b.onclick=()=>load(p);$("quick").appendChild(b)})}
+const codes={0:["Ясно","☀️"],1:["Предимно ясно","🌤️"],2:["Променлива облачност","⛅"],3:["Облачно","☁️"],45:["Мъгла","🌫️"],48:["Мъгла","🌫️"],51:["Слаб ръмеж","🌦️"],53:["Ръмеж","🌦️"],55:["Силен ръмеж","🌧️"],61:["Слаб дъжд","🌦️"],63:["Дъжд","🌧️"],65:["Силен дъжд","🌧️"],71:["Слаб сняг","🌨️"],73:["Сняг","🌨️"],75:["Силен снеговалеж","❄️"],80:["Краткотрайни превалявания","🌦️"],81:["Превалявания","🌧️"],82:["Силни превалявания","⛈️"],95:["Гръмотевична буря","⛈️"],96:["Буря с градушка","⛈️"],99:["Силна буря с градушка","⛈️"]};
+const wx=c=>codes[c]||["Променливо","🌤️"],dir=d=>["С","СИ","И","ЮИ","Ю","ЮЗ","З","СЗ"][Math.round(d/45)%8];
+const map=L.map("map",{scrollWheelZoom:true}).setView([43.17,27.67],9);
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
+let selected=places[0],markers=[];
+function pin(p,temperature=null,active=false){
+ const label=temperature===null?p.name:`${Math.round(temperature)}°`;
+ return L.divIcon({className:"",html:`<div class="pin ${active?"selected":""}">${label}</div>`,iconSize:[58,30],iconAnchor:[29,15]});
+}
+function selectPlace(p,zoom=false){selected=p;markers.forEach(m=>m.setIcon(pin(m.place,m.place.name===p.name?null:m.temperature,m.place.name===p.name)));load(p);if(zoom)map.setView([p.lat,p.lon],11)}
+places.forEach(p=>{const m=L.marker([p.lat,p.lon],{icon:pin(p)}).addTo(map);m.place=p;m.temperature=null;m.bindTooltip(p.name,{direction:"top",offset:[0,-12]});m.on("click",()=>selectPlace(p,true));markers.push(m)});
+function updatePins(){
+ markers.forEach(m=>{m.setIcon(pin(m.place,m.temperature,m.place.name===selected.name));});
+}
 async function load(p){
- selected=p;renderQuick();$("error").style.display="none";$("place").textContent=p.name+", област Варна";$("description").textContent="Зареждане на прогнозата…";
+ selected=p;document.getElementById("place").textContent=p.name;document.getElementById("condition").textContent="Зареждане…";
  try{
-  const url=`https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m&hourly=temperature_2m,precipitation_probability,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,sunrise,sunset&forecast_days=10&timezone=Europe%2FSofia`;
-  const r=await fetch(url);if(!r.ok)throw new Error("Неуспешна връзка с метеорологичните данни.");const d=await r.json();const c=d.current,desc=w(c.weather_code);
-  $("dateNow").textContent="Днес";$("description").textContent=desc[0];$("bigIcon").textContent=desc[1];$("temperature").innerHTML=`${Math.round(c.temperature_2m)}<small>°C</small>`;$("feels").textContent=`Усеща се като ${Math.round(c.apparent_temperature)}°C`;
-  $("wind").textContent=Math.round(c.wind_speed_10m)+" км/ч";$("direction").textContent=dir(c.wind_direction_10m);$("humidity").textContent=c.relative_humidity_2m+"%";$("rain").textContent=c.precipitation+" мм";$("gust").textContent=Math.round(c.wind_gusts_10m)+" км/ч";$("cloud").textContent=c.cloud_cover+"%";
-  $("sunrise").textContent=timeLabel(d.daily.sunrise[0]);$("sunset").textContent=timeLabel(d.daily.sunset[0]);
-  const start=d.hourly.time.findIndex(t=>t>=c.time);const indices=Array.from({length:24},(_,i)=>start+i).filter(i=>i<d.hourly.time.length);
-  $("hours").innerHTML=indices.map(i=>{const x=w(d.hourly.weather_code[i]);return `<div class="hour"><div class="time">${timeLabel(d.hourly.time[i])}</div><div class="ico">${x[1]}</div><b>${Math.round(d.hourly.temperature_2m[i])}°</b><small>🌧 ${d.hourly.precipitation_probability[i]??0}%</small><small>💨 ${Math.round(d.hourly.wind_speed_10m[i])} км/ч</small></div>`}).join("");
-  const vals=d.daily.temperature_2m_max;const min=Math.min(...d.daily.temperature_2m_min),max=Math.max(...vals);
-  $("days").innerHTML=d.daily.time.map((day,i)=>{const x=w(d.daily.weather_code[i]);return `<div class="day"><div><div class="dayname">${i===0?"Днес":dateLabel(day)}</div><div class="daydesc">${x[0]}</div></div><div><span class="dayicon">${x[1]}</span></div><div class="range"><span>${Math.round(d.daily.temperature_2m_min[i])}°</span><span class="bar"></span><b>${Math.round(vals[i])}°</b></div><div class="daydesc" style="text-align:right">🌧 ${d.daily.precipitation_probability_max[i]??0}%</div></div>`}).join("");
-  $("updated").textContent="Обновено: "+new Date().toLocaleTimeString("bg-BG",{hour:"2-digit",minute:"2-digit"});
- }catch(e){$("error").textContent=e.message+" Провери интернет връзката и опитай отново.";$("error").style.display="block";$("description").textContent="Няма налични данни."}
+ const u=`https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,cloud_cover&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=5&timezone=Europe%2FSofia`;
+ const r=await fetch(u);if(!r.ok)throw Error("Няма връзка с метеорологичния източник.");const d=await r.json(),c=d.current,w=wx(c.weather_code);
+ document.getElementById("condition").textContent=w[0];document.getElementById("temp").textContent=Math.round(c.temperature_2m)+"°";document.getElementById("icon").textContent=w[1];document.getElementById("feels").textContent="Усеща се като "+Math.round(c.apparent_temperature)+"°C";
+ document.getElementById("wind").textContent=Math.round(c.wind_speed_10m)+" км/ч";document.getElementById("direction").textContent=dir(c.wind_direction_10m);document.getElementById("humidity").textContent=c.relative_humidity_2m+"%";document.getElementById("rain").textContent=c.precipitation+" мм";document.getElementById("gust").textContent=Math.round(c.wind_gusts_10m)+" км/ч";document.getElementById("cloud").textContent=c.cloud_cover+"%";
+ const marker=markers.find(m=>m.place.name===p.name);if(marker){marker.temperature=c.temperature_2m;marker.setIcon(pin(p,c.temperature_2m,true))}
+ // Load marker temperatures for all places, with small parallel requests.
+ const pending=markers.filter(m=>m.place.name!==p.name&&m.temperature===null);
+ await Promise.all(pending.map(async m=>{try{const q=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${m.place.lat}&longitude=${m.place.lon}&current=temperature_2m&timezone=Europe%2FSofia`);const x=await q.json();m.temperature=x.current.temperature_2m;m.setIcon(pin(m.place,m.temperature,false))}catch(e){}}));
+ document.getElementById("days").innerHTML=d.daily.time.map((day,i)=>{const a=wx(d.daily.weather_code[i]);const name=i===0?"Днес":new Date(day+"T12:00:00").toLocaleDateString("bg-BG",{weekday:"short",day:"numeric",month:"short"});return `<div class="day"><div class="d">${name}</div><div class="i">${a[1]}</div><b>${Math.round(d.daily.temperature_2m_min[i])}° / ${Math.round(d.daily.temperature_2m_max[i])}°</b><small>Дъжд ${d.daily.precipitation_probability_max[i]??0}%</small></div>`}).join("");
+ document.getElementById("error").style.display="none";
+ }catch(e){document.getElementById("error").textContent=e.message+" Провери интернет връзката и опитай отново.";document.getElementById("error").style.display="block";document.getElementById("condition").textContent="Няма налична прогноза"}
 }
-async function searchPlace(){
- const q=$("search").value.trim();if(!q)return;
- $("searchBtn").disabled=true;$("searchBtn").textContent="Търсене…";
- try{
-  const url=`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=10&language=bg&format=json&countryCode=BG`;
-  const r=await fetch(url);const d=await r.json();const list=(d.results||[]).filter(x=>!x.admin1||/варна/i.test(x.admin1));
-  if(!list.length)throw new Error("Не намерих населено място с това име в област Варна. Опитай с друго име.");
-  const x=list[0];const p={name:x.name,lat:x.latitude,lon:x.longitude};if(x.admin1&&!/варна/i.test(x.admin1))throw new Error("Намереният резултат не е в област Варна.");
-  if(!places.some(z=>z.name.toLowerCase()===p.name.toLowerCase()))places.push(p);load(p);
- }catch(e){$("error").textContent=e.message;$("error").style.display="block"}
- finally{$("searchBtn").disabled=false;$("searchBtn").textContent="Търси място"}
-}
-$("searchBtn").addEventListener("click",searchPlace);$("search").addEventListener("keydown",e=>{if(e.key==="Enter")searchPlace()});
-renderQuick();load(selected);
+document.getElementById("search").addEventListener("keydown",e=>{if(e.key==="Enter"){const q=e.target.value.trim().toLocaleLowerCase("bg");const p=places.find(x=>x.name.toLocaleLowerCase("bg")===q);if(p){selectPlace(p,true);e.target.value=""}else{document.getElementById("error").textContent="Това място още не е добавено на картата. Избери някой от отбелязаните маркери.";document.getElementById("error").style.display="block"}}});
+selectPlace(selected,false);
 </script>
 </body></html>
