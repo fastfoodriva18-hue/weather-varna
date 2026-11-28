@@ -43,8 +43,9 @@ header{display:flex;justify-content:space-between;align-items:center;margin-bott
 .day{text-align:center;background:#f6f8f9;border-radius:9px;padding:12px 5px}
 .day .d{font-size:11px;color:var(--muted)}.day .i{font-size:22px;margin:7px 0}.day b{font-size:14px}.day small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
 .error{display:none;margin:10px 0;background:#fff0f0;color:#9a3434;border-radius:8px;padding:10px;font-size:12px}
-.pin{background:#fff;border:2px solid #fff;border-radius:22px;box-shadow:0 2px 8px #18394a55;color:#17374a;font-weight:700;font-size:11px;padding:5px 7px;white-space:nowrap;min-width:42px;text-align:center}
-.pin.selected{background:#176b91;color:white;border-color:white;transform:scale(1.13)}
+.pin{background:#fff;border:1px solid #c9d8df;border-radius:7px;box-shadow:0 2px 8px #18394a35;color:#17374a;font-weight:650;font-size:10px;padding:4px 7px;white-space:nowrap;min-width:76px;text-align:center;line-height:1.25}
+.pin .pinname{display:block;font-size:10px}.pin .pintemp{display:block;font-size:12px;font-weight:800;margin-top:1px}
+.pin.selected{background:#176b91;color:white;border:2px solid white;transform:scale(1.08)}
 .leaflet-popup-content-wrapper{border-radius:10px}.leaflet-popup-content{font:13px system-ui}
 @media(max-width:800px){.shell{padding:14px 12px 28px}.layout{grid-template-columns:1fr}.intro{align-items:stretch;flex-direction:column}.search{width:100%}#map{height:390px}.weathercard{min-height:0}.cardhint{margin-top:0}.live{font-size:10px}}
 @media(max-width:430px){#map{height:350px}.days{gap:4px}.day{padding:10px 2px}.day .i{font-size:19px}.day b{font-size:12px}}
@@ -65,7 +66,8 @@ header{display:flex;justify-content:space-between;align-items:center;margin-bott
  <section class="mapcard">
   <div class="maphead"><strong>Област Варна · интерактивна карта</strong><span>Натисни върху маркер</span></div>
   <div id="map"></div>
-  <div class="mapfoot"><span><i class="legenddot"></i>Населени места</span><span>＋ / − Приближаване</span><span>Картата се зарежда от OpenStreetMap</span></div>
+  <div class="mapfoot"><span><i class="legenddot"></i>Име и температура на всяко място</span><span>Натисни етикет за подробности</span><span>＋ / − Приближаване</span></div>
+  <div id="placeDirectory" style="padding:12px 14px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:7px"></div>
  </section>
  <aside class="weathercard">
   <div class="place">Избрано населено място</div>
@@ -107,10 +109,16 @@ L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,att
 let selected=places[0],markers=[];
 function pin(p,temperature=null,active=false){
  const label=temperature===null?p.name:`${Math.round(temperature)}°`;
- return L.divIcon({className:"",html:`<div class="pin ${active?"selected":""}">${label}</div>`,iconSize:[58,30],iconAnchor:[29,15]});
+ return L.divIcon({className:"",html:`<div class="pin ${active?"selected":""}"><span class="pinname">${p.name}</span><span class="pintemp">${temperature===null?"Избери":Math.round(temperature)+"°"}</span></div>`,iconSize:[90,38],iconAnchor:[45,19]});
 }
 function selectPlace(p,zoom=false){selected=p;markers.forEach(m=>m.setIcon(pin(m.place,m.place.name===p.name?null:m.temperature,m.place.name===p.name)));load(p);if(zoom)map.setView([p.lat,p.lon],11)}
 places.forEach(p=>{const m=L.marker([p.lat,p.lon],{icon:pin(p)}).addTo(map);m.place=p;m.temperature=null;m.bindTooltip(p.name,{direction:"top",offset:[0,-12]});m.on("click",()=>selectPlace(p,true));markers.push(m)});
+const directory=document.getElementById("placeDirectory");
+[...places].sort((a,b)=>a.name.localeCompare(b.name,"bg")).forEach(p=>{
+ const b=document.createElement("button");b.textContent=p.name;
+ b.style.cssText="border:1px solid #dce5ea;background:#f7fafb;color:#274354;border-radius:20px;padding:6px 10px;font-size:11px;cursor:pointer";
+ b.onclick=()=>selectPlace(p,true);directory.appendChild(b);
+});
 function updatePins(){
  markers.forEach(m=>{m.setIcon(pin(m.place,m.temperature,m.place.name===selected.name));});
 }
